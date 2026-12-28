@@ -1,113 +1,121 @@
-# 🚀 Futurama API — Test Project
+# Futurama API Tests
 
-Проект автотестов для публичного REST API [futuramaapi.com](https://futuramaapi.com).
-Реализован в учебно-демонстрационных целях как часть портфолио QA Automation Engineer.
+Автотесты публичного REST API [futuramaapi.com](https://futuramaapi.com) на pytest и httpx. Учебно-демонстрационный проект для портфолио QA Automation Engineer.
 
-## 📋 Что тестируется
+## Стек
 
-| Группа | Endpoint / Сценарий | Описание |
-| :--- | :--- | :--- |
-| Characters | GET /api/characters/{id} | Получение персонажа по ID (параметризованный тест + Pydantic валидация) |
-| Characters | GET /api/characters/{id} (Negative) | Проверка обработки несуществующего ID (статус 404) |
-| Characters | GET /api/characters/random | Получение случайного персонажа |
-| Characters | GET /api/characters | Получение списка персонажей (проверка пагинации) |
-| Files | Download Image | Загрузка изображения персонажа по URL из модели |
-| Users | POST /api/users | Регистрация нового пользователя (с генерацией данных через Faker) |
-| Users | PUT /api/users/me | Обновление информации о текущем пользователе |
-| Users | GET /api/users/me | Проверка корректности обновления профиля |
-| Allure Demo | Broken Test | Демонстрация отображения упавших ассертов и шагов в отчёте Allure |
+- Python 3.11+
+- pytest
+- httpx (синхронный клиент)
+- Pydantic v2: валидация ответа с персонажем
+- datamodel-code-generator: генерация моделей из `openapi.json`
+- Faker: тестовые данные
+- Allure: отчёты
+- python-dotenv: переменные окружения
 
-## 🛠 Стек
+## Тесты
 
-*   **Python 3.13+**
-*   **pytest** — фреймворк тестирования
-*   **httpx** — асинхронный HTTP-клиент
-*   **Pydantic v2** — валидация и десериализация ответов API (`GetCharacterResponse`)
-*   **datamodel-code-generator** — генерация Pydantic-моделей из OpenAPI спецификации
-*   **Faker** — генерация реалистичных тестовых данных (`fakers.py`)
-*   **Allure** — интерактивные отчеты о прохождении тестов (Epic, Feature, Story, Steps)
-*   **JSON Schema** — дополнительная валидация структуры ответов
-*   **python-dotenv** — управление переменными окружения (Base URL, credentials)
+| Тест | Запрос | Проверки |
+|---|---|---|
+| `test_get_characters_by_id` (3 набора: ID 1, 16, 425) | `GET /api/characters/{id}` | статус 200, схема `GetCharacterResponse`, имя персонажа |
+| `test_negative_get_character_by_id` | `GET /api/characters/0` | статус 404, `detail == "Character not found"` |
+| `test_get_character` | `GET /api/characters` | статус 200, 50 элементов на странице |
+| `test_download_image` | `GET /api/characters/1`, затем URL изображения | файл появился в `downloads/` |
+| `test_broken_get_character_by_id` | `GET /api/characters/0` | **намеренно падает** (демонстрация ошибки в Allure) |
+| `test_get_random_characters` | `GET /api/random/character` | статус 200 |
+| `test_create_user` | `POST /api/users`, `GET /api/users` | статус 201, пользователь есть в списке |
+| `test_change_user` | `PUT /api/users`, `GET /api/users/me` | статус 200, новые имя, фамилия и отчество сохранены |
 
-## 📁 Структура проекта
+Всего 10 тест-кейсов с учётом параметризации.
 
-API_tests_project/
-├── src/
-│   ├── api/
-│   │   ├── clients/          # Клиенты для взаимодействия с API
-│   │   │   ├── characters.py # Методы работы с персонажами
-│   │   │   ├── random.py     # Методы для получения случайных данных
-│   │   │   └── users.py      # Методы работы с пользователями
-│   │   ├── helpers/          # Вспомогательные утилиты
-│   │   │   ├── api_client.py # Базовый HTTP-клиент
-│   │   │   ├── downloads.py  # Утилиты для скачивания файлов
-│   │   │   ├── fakers.py     # Обертка над Faker для генерации данных
-│   │   │   └── model_generator.py # Скрипт генерации моделей из OpenAPI
-│   │   └── models/           # Pydantic-модели (сгенерированы из OpenAPI)
-│   │       └── api_models.py 
-│   └── tests/                # Автотесты
-│       ├── conftest.py       # Фикстуры pytest
-│       ├── test_characters.py# Тесты персонажей (с Pydantic валидацией)
-│       ├── test_random.py    # Тесты случайных данных
-│       └── test_users.py     # Тесты пользователей
-├── allure-results/           # Результаты для Allure (gitignored)
-├── downloads/                # Папка для загруженных файлов
-├── openapi.json              # Спецификация API
-├── .env                      # Переменные окружения
-├── requirements.txt
-└── README.md
+## Структура
 
-⚙️ Установка и запуск
-Клонировать репозиторий
-bash
-git clone https://github.com/sprbitter/API_tests_project.git
-cd API_tests_project
-Создать виртуальное окружение и установить зависимости
-bash
+```
+.
+├── src/api/
+│   ├── clients/              # функции-обёртки над эндпоинтами
+│   │   ├── characters.py
+│   │   ├── random.py
+│   │   └── users.py
+│   ├── helpers/
+│   │   ├── api_client.py     # HTTP-клиент и получение токена
+│   │   ├── downloads.py      # сохранение файлов
+│   │   ├── fakers.py         # обёртка над Faker
+│   │   └── model_generator.py
+│   ├── models/api_models.py  # сгенерированные модели, вручную не править
+│   └── tests/
+│       ├── conftest.py
+│       ├── test_characters.py
+│       ├── test_random.py
+│       └── test_users.py
+├── openapi.json              # спецификация API
+└── requirements.txt
+```
+
+## Установка
+
+```bash
+git clone https://github.com/sprbitter/futurama-api-tests.git
+cd futurama-api-tests
 python -m venv .venv
-source .venv/bin/activate  # Для Windows: .venv\Scripts\activate
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-Настроить окружение
-Создайте файл .env в корне проекта и добавьте:
-env
+pip install "pydantic[email]" allure-pytest
+```
+
+Вторая команда `pip install` нужна, потому что этих пакетов пока нет в `requirements.txt`.
+
+## Настройка
+
+Создайте файл `.env` в корне проекта:
+
+```env
 BASE_URL=https://futuramaapi.com
 AUTOTEST_USERNAME=your_username
 AUTOTEST_PASSWORD=your_password
-Генерация моделей (опционально)
-Если изменилась спецификация API, обновите Pydantic-модели:
-bash
+```
 
-1
-Запустить тесты
-bash
+Нужна существующая учётная запись futuramaapi.com. `test_change_user` изменяет её профиль, поэтому используйте отдельный тестовый аккаунт. `test_create_user` при каждом запуске регистрирует нового пользователя и не удаляет его.
 
-1
-Запустить тесты с генерацией Allure-отчёта
-bash
+## Запуск
 
-12
-📊 Отчёт Allure
-После запуска allure serve откроется браузер с интерактивным отчётом:
-Иерархия Epic → Feature → Story
-Список пройденных / упавших тестов
-Шаги выполнения каждого теста (Allure Steps)
-Запрос и ответ API для каждого сценария
-Ссылки на баги и тест-кейсы (через @allure.issue и @allure.testcase)
-✅ Покрытые сценарии
-Персонажи (Characters)
-Получение персонажа по ID — параметризованная проверка для 3 разных персонажей с валидацией через Pydantic-модель GetCharacterResponse.
-Негативная проверка по ID — проверка статуса 404 и сообщения об ошибке.
-Получение списка персонажей — проверка пагинации (50 элементов).
-Загрузка изображения — получение URL из модели, скачивание файла, проверка существования на диске.
-Демонстрационный тест — test_broken_get_character_by_id для проверки отображения дефектов в Allure.
-Случайные данные (Random)
-Получение случайного персонажа — проверка статуса 200 для эндпоинта /api/characters/random.
-Пользователи (Users)
-Успешное создание пользователя — генерация уникальных email/username через Faker, проверка статуса 201.
-Поиск созданного пользователя — проверка наличия пользователя в списке по username.
-Обновление профиля — изменение имени, фамилии и отчества, проверка корректности через GET /me.
+Команды выполняются из корня проекта.
 
-👤 Автор
-Кирилл Забудский — QA Automation Engineer
+```bash
+pytest                                        # все тесты
+pytest src/api/tests/test_characters.py       # один файл
+pytest -k "not broken"                        # без намеренно падающего теста
+```
+
+Отчёт Allure (дополнительно нужен установленный [Allure CLI](https://allurereport.org/docs/install/)):
+
+```bash
+pytest --alluredir=allure-results
+allure serve allure-results
+```
+
+Разметка Allure есть во всех тестовых классах. Тела запросов и ответов к отчёту не прикладываются.
+
+## Генерация моделей
+
+После обновления `openapi.json`:
+
+```bash
+pip install datamodel-code-generator
+python src/api/helpers/model_generator.py -i openapi.json -o src/api/models/api_models.py
+```
+
+## Известные ограничения
+
+- Тесты работают с живым внешним API: нужен интернет, результат зависит от доступности и данных сервиса.
+- Клиенты создаются при импорте тестовых классов, там же запрашивается токен. Если API или авторизация недоступны, pytest падает уже на этапе сбора тестов.
+- `get_users` передаёт параметр `name`, а по `openapi.json` поиск идёт через `query`. Фильтр, вероятно, не применяется, и `test_create_user` может не найти пользователя на первой странице.
+- URL получения токена задан в коде и не зависит от `BASE_URL`.
+- Таймаут задан только в `test_random.py` (30 с), у остальных клиентов он отключён.
+- Фикстура `api_client` из `conftest.py` не используется.
+- Ссылки `@allure.testcase` и `@allure.issue` — заглушки.
+
+## Автор
+
+Кирилл Забудский, QA Automation Engineer
 Email: k.zabudskii@gmail.com
-GitHub: sprbitter

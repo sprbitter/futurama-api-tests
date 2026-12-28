@@ -63,6 +63,7 @@ class TestCharacters:
 
     @allure.story("Демонстрация ошибки в отчете allure. Попытка получить информацию по несуществующему ИД")
     @allure.issue(url="https://www.hello-world.com/", name="Ссылка на баг")
+    @pytest.mark.xfail(reason="Демонстрационное падение", strict=True)
     def test_broken_get_character_by_id(self):
         """Сломаная проверка. Демонстрация ошибки в отчете allure.
         Негативная проверка получения информации о персонаже по ИД."""
