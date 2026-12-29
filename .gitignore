@@ -5,4 +5,5 @@ __pycache__/
 .vscode/
 downloads/
 allure-results/
+.env
 .DS_Store
