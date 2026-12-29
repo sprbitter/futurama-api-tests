@@ -44,7 +44,7 @@ def get_users(client, username: str, page: int = 1, size: int = 50):
     :return: Объект ответа от сервера с данными запрошенного пользователя.
     """
     params = {
-        "name": username,
+        "query": username,
         "page": page,
         "size": size
     }
