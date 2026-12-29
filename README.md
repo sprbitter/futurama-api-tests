@@ -53,14 +53,19 @@
 └── requirements.txt
 ```
 
-## Установка
+## Быстрый старт
 
 ```bash
 git clone https://github.com/sprbitter/futurama-api-tests.git
 cd futurama-api-tests
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python3 -m venv .venv
+source .venv/bin/activate
+# Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+python create_user.py
+pytest
+```
+
 ```
 
 ## Запуск
@@ -68,9 +73,7 @@ pip install -r requirements.txt
 Команды выполняются из корня проекта.
 
 ```bash
-pytest                                        # все тесты
-python -m pytest -v -s                        # все тесты 
-pytest src/api/tests/test_characters.py       # один файл
+pytest -v -s                                   # все тесты
 ```
 
 Отчёт Allure:
@@ -91,7 +94,6 @@ allure serve allure-results
 pip install datamodel-code-generator
 python src/api/helpers/model_generator.py -i openapi.json -o src/api/models/api_models.py
 ```
-
 
 ## Автор
 

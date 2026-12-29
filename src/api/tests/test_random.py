@@ -8,16 +8,14 @@ from src.api.helpers.api_client import get_client
 @allure.feature("Получение случайных данных")
 class TestRandom:
 
-    client = get_client(timeout=30)
-
     @allure.story("Получение информации о случайном персонаже")
     @allure.title("Получение случайного персонажа")
     @allure.tag("API")
-    def test_get_random_characters(self):
+    def test_get_random_characters(self, api_client):
         """Получение случайного персонажа"""
 
         with allure.step("Отправим GET-запрос на получение случайного персонажа"):
-            response = get_random_character(self.client)
+            response = get_random_character(api_client)
 
         with allure.step("Проверим, что статус ответа 200"):
             assert response.status_code == 200

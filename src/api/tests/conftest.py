@@ -1,9 +1,12 @@
 import os
 
 import pytest
+from dotenv import load_dotenv
 
 from src.api.helpers.api_client import get_client
 from src.api.helpers.fakers import fake
+
+load_dotenv()
 
 TIMEOUT = 30
 
