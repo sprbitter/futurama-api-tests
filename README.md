@@ -63,9 +63,7 @@ source .venv/bin/activate
 # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python create_user.py
-pytest
-```
-
+pytest -v -s 
 ```
 
 ## Запуск
