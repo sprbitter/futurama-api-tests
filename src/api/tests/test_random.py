@@ -1,8 +1,6 @@
 import allure
 
 from src.api.clients.random import get_random_character
-from src.api.helpers.api_client import get_client
-
 
 @allure.epic("Сервис Случайные данные [Random]")
 @allure.feature("Получение случайных данных")

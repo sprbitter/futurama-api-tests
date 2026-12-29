@@ -16,18 +16,36 @@
 
 ## Тесты
 
-| Тест | Запрос | Проверки |
-|---|---|---|
-| `test_get_characters_by_id` (параметризирован) | `GET /api/characters/{id}` | статус 200, схема `GetCharacterResponse`, имя персонажа |
-| `test_negative_get_character_by_id` | `GET /api/characters/0` | статус 404, `detail == "Character not found"` |
-| `test_get_character` | `GET /api/characters` | статус 200, 50 элементов на странице |
-| `test_download_image` | `GET /api/characters/1` | файл появился в `downloads/` |
-| `test_broken_get_character_by_id` | `GET /api/characters/0` | **намеренно падает** (демонстрация ошибки в Allure) |
-| `test_get_random_characters` | `GET /api/random/character` | статус 200 |
-| `test_create_user` | `POST /api/users`, `GET /api/users` | статус 201, пользователь есть в списке |
-| `test_change_user` | `PUT /api/users`, `GET /api/users/me` | статус 200, новые имя, фамилия и отчество сохранены |
+Всего 10 тест-кейсов.
 
-Всего 10 тест-кейсов с учётом параметризации.
+**Персонажи**
+- `test_get_characters_by_id`:
+  статус, схема, имя (3 набора)
+- `test_negative_get_character_by_id`:
+  несуществующий ID, 404
+- `test_get_character`:
+  список из 50 элементов
+- `test_download_image`:
+  скачивание изображения
+- `test_broken_get_character_by_id`:
+  демо ожидаемого падения (`xfail`)
+
+**Случайные данные**
+- `test_get_random_characters`:
+  статус 200
+
+**Пользователи**
+- `test_create_user`:
+  регистрация и поиск в списке
+- `test_change_user`:
+  изменение ФИО и проверка профиля
+
+## Фикстуры
+
+- `api_client`: клиент без авторизации
+- `auth_client`: клиент с токеном
+- `new_user_data`: данные для регистрации
+- `profile_data`: новые ФИО для профиля
 
 ## Структура
 
@@ -49,6 +67,8 @@
 │       ├── test_characters.py
 │       ├── test_random.py
 │       └── test_users.py
+├── create_user.py            # создание тестового аккаунта
+├── .env.example              # шаблон настроек
 ├── openapi.json              # спецификация API
 └── requirements.txt
 ```
@@ -63,8 +83,14 @@ source .venv/bin/activate
 # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python create_user.py
-pytest -v -s 
+pytest -v -s
 ```
+
+`create_user.py` регистрирует тестового пользователя и сохраняет его данные в `.env`. 
+Если `.env` уже есть, скрипт его не меняет. 
+
+Если аккаунт уже есть, вместо запуска скрипта скопируйте
+`.env.example` в `.env` и впишите логин и пароль.
 
 ## Запуск
 
@@ -72,9 +98,11 @@ pytest -v -s
 
 ```bash
 pytest -v -s                                   # все тесты
+pytest src/api/tests/test_users.py             # один файл
 ```
 
-Отчёт Allure:
+Отчёт Allure (для просмотра нужен
+[Allure CLI](https://allurereport.org/docs/install/)):
 
 ```bash
 pytest --alluredir=allure-results
@@ -95,6 +123,5 @@ python src/api/helpers/model_generator.py -i openapi.json -o src/api/models/api_
 
 ## Автор
 
-Кирилл Забудский, QA Automation Engineer
+Кирилл Забудский, QA Automation Engineer  
 Email: k.zabudskii@gmail.com
-GitHub: [sprbitter](https://github.com/sprbitter)
